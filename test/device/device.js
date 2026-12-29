@@ -18,9 +18,9 @@ const device=(...what)=>simulate(base,children,...what);
 function page(){
   const child=fork('homebridge-ui/server.js',[],{cwd:join(import.meta.dirname,'../..'),silent:true,execArgv:['--import',join(import.meta.dirname,'../helpers/loopback.js')],env:{...process.env,HOMEBRIDGE_STORAGE_PATH:base}});
   children.add(child);
-  const it={child,output:'',next:0,ended:new Promise(r=>child.once('exit',r)),waiting:new Map()};
+  const it={child,output:'',steps:[],next:0,ended:new Promise(r=>child.once('exit',r)),waiting:new Map()};
   child.stdout.on('data',d=>it.output+=d);child.stderr.on('data',d=>it.output+=d);
-  const ready=new Promise(r=>child.on('message',m=>{if(m.action==='ready')r();else it.waiting.get(m.payload.requestId)?.(m.payload)}));
+  const ready=new Promise(r=>child.on('message',m=>{if(m.action==='ready')r();else if(m.action==='stream')it.steps.push(m.payload.data.step);else it.waiting.get(m.payload.requestId)?.(m.payload)}));
   it.ask=async(path,body)=>{
     await ready;const requestId=String(++it.next);
     return new Promise((done,fail)=>{it.waiting.set(requestId,({success,data})=>success?done(data):fail(Error(data.message)));child.send({action:'request',requestId,path,body})});
@@ -37,12 +37,20 @@ test('link several, read, control, reconnect and unlink',{timeout:170000},async 
   await assert.rejects(ui.ask('/link',{code:hall.code,name:' '}),/name of 1 to 32/);
   // Right place, wrong passcode.
   const {ManualPairingCodeCodec}=await import('@matter/main/types');
-  await assert.rejects(link(root,ManualPairingCodeCodec.encode({discriminator:1111,passcode:12121212,flowType:0}),'Hall',5),/did not accept this code/);
+  await assert.rejects(link(root,ManualPairingCodeCodec.encode({discriminator:1111,passcode:12121212,flowType:0}),'Hall',{seconds:5}),/did not accept this code/);
   // A unit that only measures says so and keeps no link.
   await assert.rejects(ui.ask('/link',{code:sensor.code,name:'Bedroom'}),/only measures.*radiator thermostat/);
   await until(async()=>(await sensor.ask()).fabrics===0);
+  // Cancelled while searching, and once the thermostat was found. Neither leaves a link behind.
+  const none=ManualPairingCodeCodec.encode({discriminator:2816,passcode:12121212,flowType:0});
+  let gone=assert.rejects(ui.ask('/link',{code:none,name:'Hall'}),/cancelled/);await sleep(500);await ui.ask('/cancel');await gone;
+  ui.steps.length=0;gone=assert.rejects(ui.ask('/link',{code:hall.code,name:'Hall'}),/cancelled/);
+  await until(()=>ui.steps.length);await ui.ask('/cancel');await gone;
+  await until(async()=>(await hall.ask()).fabrics===0);assert.deepEqual(thermostats(root),[]);
+  ui.steps.length=0;
   const a=await ui.ask('/link',{code:hall.code,name:' Hall '}),b=await ui.ask('/link',{code:bath.code,name:'Bath'});
   assert.deepEqual(thermostats(root).map(({id,name})=>[id,name]),[[a,'Hall'],[b,'Bath']]);
+  assert.deepEqual(ui.steps,[1,2,1,2]);
   const first={current:19.4,target:20,heat:true,auto:false,heating:true,humidity:48};
   assert.deepEqual(await ui.ask('/status'),{thermostats:[{id:a,name:'Hall',now:first},{id:b,name:'Bath',now:first}]});
   const file=join(folder(root,a),'link.json');assert.equal(statSync(file).mode&0o777,0o600);

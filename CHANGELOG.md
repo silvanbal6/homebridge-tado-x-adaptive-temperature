@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.2
+
+- The settings page is more compact: all thermostats are in one table, and pairing fits on one screen.
+- Pairing shows how far it is, can be cancelled, and ends with a clear result.
+- The ⋯ button of a thermostat unlinks it.
+- The page no longer asks you to save and restart after linking when that is not needed.
+- The first version works on a real Homebridge with real Tado X thermostats.
+
 ## 1.0.0-beta.1
 
 First test version.

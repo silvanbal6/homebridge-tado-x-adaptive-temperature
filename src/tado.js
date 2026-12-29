@@ -104,7 +104,8 @@ const causes=function*(e,depth=0){
   for(const other of e.errors??[])yield* causes(other,depth+1);
 };
 // The same thermostat always gets the same folder. Apple Home then still knows it after linking it again.
-export async function link(root,text,name,seconds=60){
+// Calls found when the thermostat answers and adding once the link is made. Aborting the signal undoes what was done so far.
+export async function link(root,text,name,{seconds=60,signal,found:seen=()=>{},adding=()=>{}}={}){
   const code=pairingCode(text);name=cleanName(name);
   mkdirSync(root,{recursive:true,mode:0o700});
   for(const old of readdirSync(root))if(old.startsWith('new-'))rmSync(join(root,old),{recursive:true,force:true});
@@ -121,18 +122,22 @@ export async function link(root,text,name,seconds=60){
     const only=found.shortDiscriminator===undefined?{}:{shortDiscriminator:found.shortDiscriminator};
     const {Seconds}=await matter();
     node=await open(fresh);
-    try{peer=await node.peers.commission({pairingCode:code,...only,timeout:Seconds(seconds)})}
+    node.peers.added.once(seen);
+    try{peer=await node.peers.commission({pairingCode:code,...only,timeout:Seconds(seconds),...signal&&{abort:signal}})}
     catch(e){
+      signal?.throwIfAborted();
       const all=[...causes(e)],said=all.map(c=>`${c.constructor.name} ${c.message}`).join('\n');
       if(/table ?full/i.test(said))throw Error('the thermostat has no room for another link. Remove one in the Tado app first');
       if(/Pase|passcode|pake|InvalidParam|confirmation/i.test(said))throw Error('the thermostat did not accept this code. Ask for a new code and try again');
       if(/discover|No device|timed? ?out/i.test(said))throw Error('no thermostat with this code was found. Ask for a new code, and check that Homebridge can reach your Thread network');
       throw Error(`linking failed: ${e.message}`);
     }
+    adding();
     const all=parts(peer),details=about(all),now=values(all);
     const own=details.serialNumber??peer.state.basicInformation.uniqueId??randomUUID();
     const id=createHash('sha256').update(own).digest('hex').slice(0,12),dir=folder(root,id);
     if(linked(dir))throw Error('this thermostat is already linked');
+    signal?.throwIfAborted();
     await node.close();node=undefined;
     mkdirSync(dir,{recursive:true,mode:0o700});
     renameSync(fresh,join(dir,store));

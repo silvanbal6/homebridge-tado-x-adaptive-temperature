@@ -2,7 +2,7 @@
 
 Control Tado X thermostats from Apple Home, with humidity and Adaptive Temperature. The plugin talks to them over your own network with Matter, without a Tado account or cloud.
 
-**This is a test version. It was only tested with simulated thermostats, not yet with real Tado X devices.**
+**This is a test version. It works with real Tado X thermostats in one home so far.**
 
 Found a problem? [Report it here](https://github.com/silvanbal6/homebridge-tado-x-adaptive-temperature/issues).
 See [what changed](https://github.com/silvanbal6/homebridge-tado-x-adaptive-temperature/blob/main/CHANGELOG.md) in each version.
@@ -47,7 +47,7 @@ You need:
 - a Thread border router for your Tado X devices, such as the Tado Bridge X
 
 1. Back up Homebridge.
-2. Copy the `.tgz` file to the computer that runs Homebridge and install it there: `sudo npm install -g ./homebridge-tado-x-adaptive-temperature-1.0.0-beta.1.tgz`
+2. Copy the `.tgz` file to the computer that runs Homebridge and install it there: `sudo npm install -g ./homebridge-tado-x-adaptive-temperature-1.0.0-beta.2.tgz`
 3. Add the [configuration](#configuration) below.
 4. Restart Homebridge itself, not just the child bridge. Do this after every update too.
 
@@ -122,7 +122,7 @@ Homebridge has no official way to publish a standalone thermostat yet, so the pl
 
 ## Removal
 
-1. Choose **Unlink** for each thermostat in the plugin settings.
+1. In the plugin settings, choose **⋯** next to each thermostat, then **Unlink**.
 2. Remove the thermostats from Apple Home while Homebridge is running.
 3. Uninstall the plugin and remove its Matter accessories in the Homebridge UI.
 

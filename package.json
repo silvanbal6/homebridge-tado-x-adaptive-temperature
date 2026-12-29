@@ -1,6 +1,6 @@
 {
   "name": "homebridge-tado-x-adaptive-temperature",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "displayName": "Homebridge Tado X Adaptive Temperature",
   "description": "Control a Tado X thermostat from Apple Home over your own network, with Adaptive Temperature",
   "author": "silvanbal6",

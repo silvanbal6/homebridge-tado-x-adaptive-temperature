@@ -13,39 +13,76 @@
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 3c0 6-2 8-8 9 6 1 8 3 8 9 1-6 3-8 9-9-6-1-8-3-9-9ZM19 2v6m-3-3h6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-  <symbol id="i-unlink" viewBox="0 0 24 24"><path d="m9 15 6-6M7 3v3M3 7h3m11 14v-3m4-1h-3M8 11l-3 3a4 4 0 0 0 5.7 5.7l3-3M16 13l3-3a4 4 0 0 0-5.7-5.7l-3 3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></g></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M6 6a9 9 0 1 0 12 0"/></symbol>
+  <symbol id="i-hb" viewBox="0 0 24 24"><path d="m2 12 9-9q1-1 2 0l4 4V4h3v6l2 2-2 2-8-8-8 8ZM6 16l6-6 6 6-2 2-4-4-4 4Zm4 4 2-2 2 2-2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M12 5v9m0 4v.3"/></symbol>
 </svg>
 <div class="tado">
-  <div id="setup" hidden>
-    <div class="hero">
-      <div class="art" aria-hidden="true"><div class="tile"><svg><use href="#i-thermo"/></svg></div></div>
-      <div aria-live="polite"><h1 id="title"></h1><p id="text"></p></div>
-    </div>
-    <ol class="todo" id="todo">
+  <div id="setup" class="screen" hidden>
+    <div class="intro"><span class="icon" aria-hidden="true"><svg><use href="#i-thermo"/></svg></span><div aria-live="polite"><h2 id="title"></h2><p>Link each thermostat separately. Each one becomes its own thermostat in Apple Home.</p></div></div>
+    <ol class="todo">
       <li><div><h3>Set up the thermostat in the Tado app</h3><p>It stays there. Tado keeps controlling your radiators the way you set them up.</p></div></li>
-      <li><div><h3>Ask for a Matter code</h3><p>In the Tado app, open <strong>Settings</strong>, <strong>Rooms &amp; Devices</strong> and your thermostat, then choose <strong>Device linking</strong>. The code works for a short time only.</p></div></li>
+      <li><div><h3>Ask for a Matter code</h3><p class="path"><span>Settings</span><span>Rooms &amp; Devices</span><span>Your thermostat</span><span>Device linking</span></p><p>The code works for a short time only. Ask for a new one if it has expired.</p></div></li>
+      <li><div><h3>Enter a name and the code</h3>
+        <form id="form" autocomplete="off">
+          <label>Name<input id="name" maxlength="32" placeholder="Living room" autocomplete="off"></label>
+          <label>Matter code<input id="code" inputmode="numeric" placeholder="1234-567-8901" maxlength="30" autocomplete="off" spellcheck="false" aria-describedby="hint"></label>
+          <p id="hint">Enter the 11 digits. Dashes are added for you.</p>
+          <div class="buttons"><button class="b text" id="back" type="button">Cancel</button><button class="b" id="link" disabled>Link thermostat</button></div>
+        </form></div></li>
     </ol>
-    <form id="form" autocomplete="off">
-      <label for="name">Name in Apple Home</label>
-      <input id="name" maxlength="32" placeholder="Living room" autocomplete="off">
-      <label for="code">Matter code</label>
-      <input id="code" inputmode="numeric" placeholder="1234-567-8901" maxlength="30" autocomplete="off" spellcheck="false" aria-describedby="hint">
-      <p class="small" id="hint">Enter the 11 digits. Dashes are added for you.</p>
-      <button class="b" id="link" disabled>Link thermostat</button>
-      <button class="b text" id="back" type="button">Cancel</button>
-    </form>
   </div>
 
-  <div id="linked" hidden>
-    <div class="top"><h2>Tado X thermostats</h2><button class="b" id="add">Add thermostat</button></div>
-    <div id="list"></div>
-    <div class="notice"><svg><use href="#i-info"/></svg><div><h3>Avoid conflicting heating controls</h3><p>Turn off the schedule of these rooms and Geofencing in the Tado app, so they do not override your heating settings. Tado still controls your radiators.</p></div></div>
+  <div id="pair" class="screen center" hidden>
+    <div class="link" aria-hidden="true">
+      <div class="node"><svg><use href="#i-thermo"/></svg><span>Tado X</span></div>
+      <div class="wire"><i></i><i></i><i></i></div>
+      <div class="node hb"><svg><use href="#i-hb"/></svg><span>Homebridge</span></div>
+    </div>
+    <h2 id="linking" tabindex="-1"></h2>
+    <p>This can take a minute or two. Leave the thermostat on and keep this window open.</p>
+    <div class="track" aria-hidden="true"><div id="fill"></div></div>
+    <ol class="steps" id="steps">
+      <li>Finding your thermostat</li><li>Making a Matter connection</li><li>Adding it to Homebridge</li>
+    </ol>
+    <button class="b text" id="stop">Cancel pairing</button>
+  </div>
+
+  <div id="done" class="screen center" hidden>
+    <div class="result" aria-hidden="true"><svg><use href="#i-check"/></svg></div>
+    <h2 tabindex="-1">Thermostat linked</h2>
+    <p id="next"></p>
+    <div class="linked"><span class="icon" aria-hidden="true"><svg><use href="#i-thermo"/></svg></span><div><h3 id="new"></h3><p>Tado X thermostat</p></div><span class="badge">Connected</span></div>
+    <div class="choices"><button class="b" id="home">Back to thermostats</button><button class="b text" id="another">Add another thermostat</button></div>
+  </div>
+
+  <div id="failed" class="screen center" hidden>
+    <div class="result bad" aria-hidden="true"><svg><use href="#i-bang"/></svg></div>
+    <h2 tabindex="-1">Could not link the thermostat</h2>
+    <p id="reason" role="alert"></p>
+    <div class="tip" id="tip"><h3>Try a new code</h3><p>Check that the thermostat is on, then ask for a new code under Device linking in the Tado app.</p></div>
+    <div class="choices"><button class="b" id="again">Try again</button><button class="b text" id="leave">Back to thermostats</button></div>
+  </div>
+
+  <div id="linked" class="screen" hidden>
+    <div class="top">
+      <div><h2>Thermostats <span class="count" id="count"></span></h2><p class="state" id="state" role="status"></p></div>
+      <button class="b" id="add"><svg><use href="#i-plus"/></svg>Add thermostat</button>
+    </div>
+    <div class="rooms" id="table">
+      <div class="head" aria-hidden="true"><span>Thermostat</span><span><svg><use href="#i-thermo"/></svg>Current</span><span><svg><use href="#i-target"/></svg>Target</span><span><svg><use href="#i-drop"/></svg>Humidity</span></div>
+      <div id="list"></div>
+    </div>
+    <div class="notice"><svg><use href="#i-info"/></svg><div><h3>Avoid conflicting heating controls</h3><p>Turn off the schedules for these rooms and Geofencing in the Tado app, so they do not override your heating settings. Tado still controls your radiators.</p></div></div>
     <h2 class="section">Apple Home</h2>
     <div class="setting">
       <span class="icon"><svg><use href="#i-spark"/></svg></span>
       <div>
         <h3><label for="adaptive">Adaptive Temperature</label></h3>
-        <p id="about">Makes Adaptive Temperature available for your Tado thermostats in Apple Home.</p>
+        <p id="about">Makes Adaptive Temperature available for all linked Tado thermostats in Apple Home.</p>
         <details id="how"><summary>How compatibility works <svg><use href="#i-down"/></svg></summary><p>Apple Home only offers this for thermostats it knows. If you turn it on, this plugin uses the model number of an Aqara Thermostat Hub W200. This plugin is not made or approved by Aqara.</p></details>
       </div>
       <input type="checkbox" role="switch" id="adaptive" aria-describedby="about">
@@ -56,15 +93,14 @@
 </div>
 <template id="one">
   <section class="one">
-    <div class="top"><h3></h3><span class="badge" role="status"></span></div>
-    <dl class="climate">
-      <div><dt><svg><use href="#i-thermo"/></svg>Current</dt><dd class="current"></dd></div>
-      <div><dt><svg><use href="#i-target"/></svg>Target</dt><dd class="target"></dd></div>
-      <div><dt><svg><use href="#i-drop"/></svg>Humidity</dt><dd class="humidity"></dd></div>
-    </dl>
-    <p class="why" hidden></p>
-    <button class="b text red ask"><svg><use href="#i-unlink"/></svg>Unlink</button>
-    <div class="confirm" hidden><h3>Unlink this thermostat?</h3><p>It stays in the Tado app. You need a new code to link it here again.</p><div><button class="b text no">Cancel</button><button class="b danger yes">Unlink</button></div></div>
+    <div class="entry">
+      <div class="name"><span class="device" aria-hidden="true"><svg><use href="#i-thermo"/></svg></span><div><h3></h3><p class="why" hidden></p></div></div>
+      <div class="cell current" data-label="Current"><span></span></div>
+      <div class="cell target" data-label="Target"><span></span></div>
+      <div class="cell humidity" data-label="Humidity"><span></span></div>
+      <button class="more" aria-expanded="false"><svg><use href="#i-more"/></svg></button>
+    </div>
+    <div class="panel confirm" hidden><h3>Unlink this thermostat?</h3><p>It stays in the Tado app. You need a new code to link it here again.</p><div><button class="b text no">Cancel</button><button class="b danger yes">Unlink</button></div></div>
   </section>
 </template>
 <script src="app.js"></script>
