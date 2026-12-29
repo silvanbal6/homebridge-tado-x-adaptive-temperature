@@ -1,0 +1,65 @@
+name: New Homebridge versions
+
+# The plugin uses internal parts of Homebridge. This tests it every day with the newest version and the newest beta,
+# and opens an issue when a test fails.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  # Tests changes to this file, without opening issues.
+  pull_request:
+    paths: [.github/workflows/homebridge.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: [latest, beta]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci --ignore-scripts
+      - id: homebridge
+        env:
+          TAG: ${{ matrix.tag }}
+        run: |
+          latest=$(npm view homebridge@latest version)
+          version=$(npm view "homebridge@$TAG" version)
+          # Between two betas, the beta on npm is older than the newest version.
+          if [ "$TAG" = beta ] && ! node -e 'process.exit(require("semver").gt(process.argv[1],process.argv[2])?0:1)' "$version" "$latest"; then
+            echo "There is no beta after $latest."
+            exit
+          fi
+          npm install --no-save --ignore-scripts "homebridge@$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - id: test
+        if: steps.homebridge.outputs.version != ''
+        run: |
+          sudo ip link set lo multicast on
+          npm test
+          npm run test:device
+      - if: failure() && steps.test.outcome == 'failure' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: The plugin does not work with Homebridge ${{ steps.homebridge.outputs.version }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # One issue for each version, also after it is closed.
+          known=$(gh issue list --state all --limit 1000 --json title --jq '.[].title')
+          if ! grep -qxF "$TITLE" <<< "$known"; then
+            gh issue create --title "$TITLE" --body "The daily test failed. See $RUN"
+          fi

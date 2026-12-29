@@ -1,0 +1,32 @@
+name: A problem
+description: Something does not work
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: homebridge
+    attributes:
+      label: Homebridge and iOS version
+      placeholder: Homebridge 2.6.0, iOS 26.2
+  - type: input
+    id: thermostat
+    attributes:
+      label: Tado X devices, and how many of each
+      placeholder: One Smart Thermostat X, two Wireless Temperature Sensor X
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Homebridge log
+      description: Leave out the Matter pairing code, serial numbers and network addresses.
+      render: text

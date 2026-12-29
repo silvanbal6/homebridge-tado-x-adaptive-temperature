@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # Skip versions of less than a week old, in case one turns out to be bad.
+    cooldown:
+      default-days: 7
+    # Small updates come together and are merged when the tests pass, see release.yml.
+    groups:
+      packages:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

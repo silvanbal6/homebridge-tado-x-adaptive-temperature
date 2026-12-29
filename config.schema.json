@@ -1,0 +1,22 @@
+{
+  "pluginAlias": "TadoXAdaptiveTemperature",
+  "pluginType": "platform",
+  "singular": true,
+  "customUi": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Name",
+        "default": "Tado X"
+      },
+      "adaptiveTemperature": {
+        "type": "boolean",
+        "title": "Adaptive Temperature",
+        "default": false,
+        "description": "Identifies the thermostat to Apple Home with the model number of an Aqara Thermostat Hub W200. This plugin is not made or approved by Aqara."
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+.tado{--accent:#673ab7;--link:#673ab7;--text:#22212c;--soft:#666571;--line:#e2e1e9;--card:#fff;--good:#13734c;--warn:#815718;--bad:#c13c42;
+  --tint:color-mix(in srgb,var(--accent) 7%,transparent);--tint2:color-mix(in srgb,var(--accent) 13%,transparent);
+  color:var(--text);font-size:14px;font-weight:400;line-height:1.55;max-width:600px;margin:0 auto;padding:6px 2px 10px}
+.dark-mode .tado{--text:#f1f1f1;--soft:#b0afb8;--line:#48474f;--card:#333238;--good:#6fd3a5;--warn:#e9c27b;--bad:#ff8a8a;
+  --tint:color-mix(in srgb,var(--link) 9%,transparent);--tint2:color-mix(in srgb,var(--link) 18%,transparent)}
+.tado *{box-sizing:border-box}
+.tado [hidden]{display:none!important}
+.tado svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.tado h1,.tado h2,.tado h3,.tado p,.tado ol,.tado dl,.tado dd{margin:0;padding:0;color:inherit}
+.tado h1{font-size:23px;font-weight:600;letter-spacing:-.4px;line-height:1.3}
+.tado h2{font-size:16px;font-weight:600}.tado h3{font-size:14px;font-weight:600;line-height:1.5}
+.tado p{color:var(--soft);font-weight:400}.tado .small{font-size:12.5px;text-align:center;margin-top:10px}
+.tado label{margin:0;font-weight:600}
+.tado .b{border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.tado .b:disabled{opacity:.5;cursor:default}
+.tado .b.text{background:none;color:var(--link)}.tado .b.danger{background:#b9343c}
+.tado .b.red{color:var(--bad);display:flex;align-items:center;gap:8px;padding:6px 0}
+.tado :focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.tado p.badge,.tado .badge{font-weight:600;color:var(--good)}
+.tado .badge{display:inline-flex;align-items:center;gap:7px;border-radius:20px;padding:4px 12px;font-size:12.5px;background:color-mix(in srgb,#20aa72 13%,transparent)}
+.tado .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#20aa72}
+.tado span.badge.lost{color:var(--warn);background:color-mix(in srgb,#d99a2b 16%,transparent)}.tado .badge.lost::before{background:#d99a2b}
+
+/* Linking the bridge */
+.tado .hero{text-align:center;padding-bottom:20px}.tado .hero h1+p{max-width:400px;margin:8px auto 0}
+.tado .hero .badge{margin-bottom:12px}
+.tado .art{display:flex;align-items:center;justify-content:center;height:80px;margin-bottom:16px}
+.tado .tile{width:72px;height:72px;border:1px solid var(--line);border-radius:19px;background:var(--card);display:grid;place-items:center}
+.tado .tile svg{width:37px;height:37px;color:#ed9735}.tado .tile svg.ready{color:var(--link)}
+.tado .join{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--link);background:var(--tint2)}.tado .join svg{width:16px;height:16px}
+.tado .todo{list-style:none;counter-reset:n;border:1px solid var(--line);border-radius:12px;padding:0 18px;margin-bottom:18px}
+.tado .todo li{counter-increment:n;display:flex;gap:13px;padding:16px 0}.tado .todo li+li{border-top:1px solid var(--line)}
+.tado .todo li::before{content:counter(n);display:grid;place-items:center;flex-shrink:0;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:600;color:var(--link);background:var(--tint2)}
+.tado .todo strong{font-weight:600;color:var(--text)}
+@keyframes tado-spin{to{transform:rotate(360deg)}}
+.tado form{max-width:350px;margin:4px auto 0}.tado form label{display:block;margin-bottom:8px}
+.tado #code{width:100%;height:64px;border:1.5px solid color-mix(in srgb,var(--link) 50%,transparent);border-radius:11px;background:var(--tint);color:var(--text);font:500 26px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:4px;text-align:center;margin:0;padding:0}
+.tado #code::placeholder{color:var(--soft);opacity:.6}
+.tado #link{display:block;width:100%;margin-top:18px}
+
+/* The linked bridge */
+.tado .top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.tado .climate{display:grid;grid-template-columns:1.28fr 1fr 1fr;border:1px solid var(--tint2);border-radius:15px;background:var(--tint);padding:20px 0;margin-top:16px}
+.tado .climate>div{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:0 20px}.tado .climate>div+div{border-left:1px solid var(--tint2)}
+.tado dt{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--soft)}.tado dt svg{width:17px;height:17px;color:var(--link)}
+.tado dd{font-size:30px;font-weight:500;letter-spacing:-1px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tado dd small{font-size:17px;font-weight:400;letter-spacing:0;margin-left:2px}.tado .current{font-size:36px;font-weight:600;color:var(--link)}
+.tado .notice{display:flex;gap:12px;border:1px solid color-mix(in srgb,#d99a2b 35%,transparent);background:color-mix(in srgb,#d99a2b 8%,transparent);border-radius:11px;padding:14px 16px;margin-top:16px;color:var(--warn)}
+.tado .notice p{color:inherit;font-size:13px}
+.tado .section{font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--soft);margin:24px 0 14px}
+.tado .setting{display:flex;align-items:flex-start;gap:13px}.tado .setting>div{flex:1;min-width:0}
+.tado .setting h3{font-size:15px}.tado .setting label{cursor:pointer}
+.tado .icon{display:grid;place-items:center;flex-shrink:0;width:37px;height:37px;border-radius:10px;color:var(--link);background:var(--tint2)}
+.tado #adaptive{appearance:none;flex-shrink:0;width:44px;height:26px;margin:0;border:0;border-radius:26px;background:#85838f;cursor:pointer;transition:background .2s}
+.tado #adaptive::before{content:"";display:block;width:20px;height:20px;margin:3px;border-radius:50%;background:#fff;transition:transform .2s}
+.tado #adaptive:checked{background:var(--accent)}.tado #adaptive:checked::before{transform:translateX(18px)}
+.tado summary{display:inline-flex;align-items:center;gap:4px;list-style:none;color:var(--link);font-size:13px;font-weight:500;margin-top:8px;cursor:pointer}
+.tado summary::-webkit-details-marker{display:none}.tado summary svg{width:14px;height:14px}.tado [open] summary svg{transform:rotate(180deg)}
+.tado details p{background:var(--tint);border-radius:8px;padding:11px 13px;margin-top:8px;font-size:13px}
+.tado p.changed{border-radius:9px;background:var(--tint2);color:var(--text);font-weight:500;padding:11px 14px;margin-top:16px}
+.tado .end{border-top:1px solid var(--line);margin-top:22px;padding-top:14px}
+.tado .confirm{border-radius:10px;background:color-mix(in srgb,#d2434b 8%,transparent);padding:16px}.tado .confirm div{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.tado .error{color:var(--bad);text-align:center;margin-top:16px}
+@media(max-width:480px){
+  .tado .steps{font-size:11.5px}.tado .steps li{gap:5px}.tado .steps i{width:22px;height:22px}.tado .steps li+li::before{margin:0 2px 0 6px}
+  .tado h1{font-size:21px}.tado .todo{padding:0 14px}
+  .tado .climate>div{padding:0 10px}.tado dt{font-size:11.5px;gap:4px}.tado dt svg{width:14px}.tado dd,.tado .current{font-size:25px}.tado dd small{font-size:14px}
+}
+@media(max-width:300px){.tado .steps{font-size:11px}.tado .steps li+li{flex:none;margin-left:auto}.tado .steps li+li::before{display:none}}
+@media(prefers-reduced-motion:reduce){.tado *,.tado *::before{animation:none!important;transition:none!important}}
+.tado .one{border:1px solid var(--line);border-radius:15px;padding:16px 18px 10px;margin-top:16px}
+.tado .one .climate{margin:14px 0 8px}.tado .why{font-size:13px;color:var(--warn)}
+.tado #name{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:16px;font:inherit;color:var(--text);background:var(--card)}
+.tado #back{display:block;margin:8px auto 0}

@@ -1,0 +1,126 @@
+name: Release
+
+# Publishes a release on GitHub and npm when package.json on main has a version that is not released yet.
+on:
+  push:
+    branches: [main]
+    paths: [package.json, .github/workflows/release.yml]
+  # Tests package updates, never publishes.
+  pull_request:
+    paths: [package.json, package-lock.json, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      # The simulated thermostats find each other over multicast on the computer itself.
+      - run: sudo ip link set lo multicast on
+      - run: npm run test:device
+
+  # Merges small package updates from Dependabot. The owner merges everything else.
+  merge:
+    needs: test
+    if: >-
+      github.event_name == 'pull_request'
+      && github.actor == 'dependabot[bot]'
+      && github.event.pull_request.user.login == 'dependabot[bot]'
+      && startsWith(github.head_ref, 'dependabot/npm_and_yarn/packages-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+          TESTED: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge "$PR" --squash --delete-branch --match-head-commit "$TESTED"
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          released=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$version" <<< "$released"; then
+            echo "v$version is already released."
+          else
+            echo "new=$version" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.new != ''
+        run: |
+          npm ci --ignore-scripts
+          npm pack
+      - if: steps.version.outputs.new != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.new }}
+        run: |
+          node .github/notes.mjs "$VERSION" > notes.md
+          options=(--title "$VERSION" --notes-file notes.md --target "$GITHUB_SHA")
+          if [[ $VERSION == *-* ]]; then options+=(--prerelease); fi
+          gh release create "v$VERSION" "homebridge-tado-x-adaptive-temperature-$VERSION.tgz" "${options[@]}"
+
+  # npm trusts this workflow, so there is no npm password or token in this repository.
+  npm:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      # Publishes the same file as on GitHub.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          published=$(npm view "$name" versions --json)
+          if grep -qF "\"$version\"" <<< "$published"; then
+            echo "$version is already on npm."
+            exit
+          fi
+          gh release download "v$version" --pattern "$name-$version.tgz"
+          tag=latest
+          if [[ $version == *-* ]]; then tag=beta; fi
+          npm publish "./$name-$version.tgz" --tag "$tag"
