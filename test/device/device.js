@@ -44,8 +44,11 @@ test('link several, read, control, reconnect and unlink',{timeout:170000},async 
   // Cancelled while searching, and once the thermostat was found. Neither leaves a link behind.
   const none=ManualPairingCodeCodec.encode({discriminator:2816,passcode:12121212,flowType:0});
   let gone=assert.rejects(ui.ask('/link',{code:none,name:'Hall'}),/cancelled/);await sleep(500);await ui.ask('/cancel');await gone;
-  ui.steps.length=0;gone=assert.rejects(ui.ask('/link',{code:hall.code,name:'Hall'}),/cancelled/);
-  await until(()=>ui.steps.length);await ui.ask('/cancel');await gone;
+  // Also while the thermostat checks the code: it must be ready for the next try right away, not after a minute.
+  for(const wait of [0,60,120,180,300]){
+    ui.steps.length=0;gone=assert.rejects(ui.ask('/link',{code:hall.code,name:'Hall'}),/cancelled/);
+    await until(()=>ui.steps.length,45000);await sleep(wait);await ui.ask('/cancel');await gone;
+  }
   await until(async()=>(await hall.ask()).fabrics===0);assert.deepEqual(thermostats(root),[]);
   ui.steps.length=0;
   const a=await ui.ask('/link',{code:hall.code,name:' Hall '}),b=await ui.ask('/link',{code:bath.code,name:'Bath'});

@@ -111,7 +111,10 @@ export async function link(root,text,name,{seconds=60,signal,found:seen=()=>{},a
   for(const old of readdirSync(root))if(old.startsWith('new-'))rmSync(join(root,old),{recursive:true,force:true});
   const since=Date.now(),store='link-'+since.toString(36),fresh=join(root,'new-'+since.toString(36));
   mkdirSync(fresh,{mode:0o700});
-  let node,peer;
+  let node,peer,checking=false,patience;
+  // While the thermostat checks the code it cannot be told to stop, and would refuse everyone for a minute. So cancelling waits for that.
+  const halt=new AbortController(),stop=()=>halt.abort(signal.reason),cancel=()=>{if(checking)patience=setTimeout(stop,20000);else stop()};
+  signal?.addEventListener('abort',cancel,{once:true});
   try{
     const {ManualPairingCodeCodec,QrPairingCodeCodec}=await import('@matter/main/types');
     // Finds a typing mistake without asking the thermostat, which only allows a few wrong codes.
@@ -122,8 +125,12 @@ export async function link(root,text,name,{seconds=60,signal,found:seen=()=>{},a
     const only=found.shortDiscriminator===undefined?{}:{shortDiscriminator:found.shortDiscriminator};
     const {Seconds}=await matter();
     node=await open(fresh);
-    node.peers.added.once(seen);
-    try{peer=await node.peers.commission({pairingCode:code,...only,timeout:Seconds(seconds),...signal&&{abort:signal}})}
+    const {ControllerCommissioningFlow}=await import('@matter/main/protocol');
+    // Starts once the code is accepted. From then on the thermostat can be told.
+    class Flow extends ControllerCommissioningFlow{constructor(...all){super(...all);checking=false;if(signal?.aborted)stop()}}
+    signal?.throwIfAborted();
+    node.peers.added.once(()=>{checking=true;seen()});
+    try{peer=await node.peers.commission({pairingCode:code,...only,timeout:Seconds(seconds),commissioningFlowImpl:Flow,abort:halt.signal})}
     catch(e){
       signal?.throwIfAborted();
       const all=[...causes(e)],said=all.map(c=>`${c.constructor.name} ${c.message}`).join('\n');
@@ -137,8 +144,9 @@ export async function link(root,text,name,{seconds=60,signal,found:seen=()=>{},a
     const own=details.serialNumber??peer.state.basicInformation.uniqueId??randomUUID();
     const id=createHash('sha256').update(own).digest('hex').slice(0,12),dir=folder(root,id);
     if(linked(dir))throw Error('this thermostat is already linked');
-    signal?.throwIfAborted();
     await node.close();node=undefined;
+    // The last chance to cancel. The rest happens at once.
+    signal?.throwIfAborted();
     mkdirSync(dir,{recursive:true,mode:0o700});
     renameSync(fresh,join(dir,store));
     save(detailsFile(dir),details);save(statusFile(dir),{at:Date.now(),now});
@@ -154,6 +162,7 @@ export async function link(root,text,name,{seconds=60,signal,found:seen=()=>{},a
     }
     throw e;
   }finally{
+    clearTimeout(patience);signal?.removeEventListener('abort',cancel);
     await node?.close().catch(()=>{});
     rmSync(fresh,{recursive:true,force:true});
   }
