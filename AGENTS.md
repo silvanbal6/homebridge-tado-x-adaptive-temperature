@@ -5,12 +5,12 @@ A Homebridge plugin for Tado X thermostats, in plain JavaScript without a build 
 ## Commands
 
 - `npm ci --ignore-scripts`, then `npm test`. The tests need a computer with IPv6, but use no network interfaces.
-- `npm run test:device` links simulated Tado X thermostats, on the computer itself only. On Linux first run `sudo ip link set lo multicast on`.
+- `npm run test:device` links simulated Tado X thermostats, on the computer itself only. On Linux first run `npm run test:network`.
 - Support Node.js 22, 24 and 26.
 
 ## Releases
 
-- A new version number in `package.json` on `main` is published on GitHub and npm right away. Change it only when the owner asks for a release.
+- A new version number in `package.json` on `main` is published on GitHub right away, and on npm too once the repository is public. Change it only when the owner asks for a release.
 - Use the same version in `package.json` and `package-lock.json`, and list the changes in `CHANGELOG.md`.
 - A test version such as `1.0.0-beta.1` gets the npm tag `beta`.
 

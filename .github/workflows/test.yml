@@ -25,6 +25,6 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts
       - run: npm test
-      # The simulated thermostats find each other over multicast on the computer itself.
-      - run: sudo ip link set lo multicast on
+      # A network that leads nowhere, for the simulated thermostats.
+      - run: npm run test:network
       - run: npm run test:device

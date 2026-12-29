@@ -28,6 +28,7 @@
   },
   "scripts": {
     "test": "node --test test/*.js",
+    "test:network": "sudo sh -c 'ip link add d0 type dummy; ip link set d0 multicast on up; ip addr add 10.9.9.1/24 dev d0; sleep 3'",
     "test:device": "node --test test/device/device.js test/device/homebridge.js"
   },
   "files": [

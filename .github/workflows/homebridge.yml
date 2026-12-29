@@ -48,7 +48,7 @@ jobs:
       - id: test
         if: steps.homebridge.outputs.version != ''
         run: |
-          sudo ip link set lo multicast on
+          npm run test:network
           npm test
           npm run test:device
       - if: failure() && steps.test.outcome == 'failure' && github.event_name != 'pull_request'

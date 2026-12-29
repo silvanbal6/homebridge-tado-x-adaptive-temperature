@@ -31,8 +31,8 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts
       - run: npm test
-      # The simulated thermostats find each other over multicast on the computer itself.
-      - run: sudo ip link set lo multicast on
+      # A network that leads nowhere, for the simulated thermostats.
+      - run: npm run test:network
       - run: npm run test:device
 
   # Merges small package updates from Dependabot. The owner merges everything else.
@@ -95,8 +95,10 @@ jobs:
           gh release create "v$VERSION" "homebridge-tado-x-adaptive-temperature-$VERSION.tgz" "${options[@]}"
 
   # npm trusts this workflow, so there is no npm password or token in this repository.
+  # Skipped while this repository is private, because a package on npm is public.
   npm:
     needs: publish
+    if: ${{ github.event.repository.private == false }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
