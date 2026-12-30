@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Simpler text with the screenshots in the README. The plugin works the same as in 1.0.0.
+
 ## 1.0.0
 
 First stable version, and the first one on npm.
