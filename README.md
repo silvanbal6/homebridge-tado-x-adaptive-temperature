@@ -1,8 +1,12 @@
 # Homebridge Tado X Adaptive Temperature
 
-Control Tado X thermostats from Apple Home, with humidity and Adaptive Temperature. The plugin talks to them over your own network with Matter, without a Tado account or cloud.
+[![Latest](https://img.shields.io/npm/v/homebridge-tado-x-adaptive-temperature?label=latest&color=blue)](https://www.npmjs.com/package/homebridge-tado-x-adaptive-temperature)
+[![Downloads](https://img.shields.io/npm/dw/homebridge-tado-x-adaptive-temperature?label=downloads&color=teal)](https://www.npmjs.com/package/homebridge-tado-x-adaptive-temperature)
+[![Tests](https://img.shields.io/github/actions/workflow/status/silvanbal6/homebridge-tado-x-adaptive-temperature/test.yml?branch=main&label=tests)](https://github.com/silvanbal6/homebridge-tado-x-adaptive-temperature/actions/workflows/test.yml)
+[![Homebridge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2Fhomebridge-tado-x-adaptive-temperature%2Flatest&query=%24.engines.homebridge&label=homebridge&color=purple&logo=homebridge&logoColor=white)](https://homebridge.io)
+[![Node.js](https://img.shields.io/node/v/homebridge-tado-x-adaptive-temperature?label=node&color=brightgreen&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
-**This is a test version. It works with real Tado X thermostats in one home so far.**
+Control Tado X thermostats from Apple Home, with humidity and Adaptive Temperature. The plugin talks to them over your own network with Matter, without a Tado account or cloud.
 
 Found a problem? [Report it here](https://github.com/silvanbal6/homebridge-tado-x-adaptive-temperature/issues).
 See [what changed](https://github.com/silvanbal6/homebridge-tado-x-adaptive-temperature/blob/main/CHANGELOG.md) in each version.
@@ -31,11 +35,34 @@ Link one device for each room.
 
 ## Before you install
 
+- **It is only tested in one home so far.** Please report what works and what does not.
 - **The thermostats stay in the Tado app.** Matter allows several links side by side.
 - **A thermostat that is already in Apple Home shows up twice:** once from Tado and once from this plugin. Use only the one from this plugin in automations. Remove the other one once everything works.
 - **Homebridge has to reach your Thread network.** See [Network](#network).
 - **Adaptive Temperature is off until you turn it on.** It makes the plugin present your thermostats as Aqara thermostats. See [Adaptive Temperature](#adaptive-temperature).
 - **An iOS or Homebridge update may break it,** because it relies on parts that Apple and Homebridge do not document.
+
+## Screenshots
+
+The settings page, when you link a thermostat, while it is linking, and with three thermostats linked:
+
+<p>
+  <img src="docs/enter-code.png" width="32%" alt="The page explains where to find the Matter code and asks for a name and the code">
+  <img src="docs/pairing.png" width="32%" alt="The page shows how far linking the thermostat is">
+  <img src="docs/linked.png" width="32%" alt="Three linked thermostats with their temperature, target and humidity, and the Adaptive Temperature setting">
+</p>
+
+In dark mode on a phone:
+
+<img src="docs/phone-dark.png" width="32%" alt="The linked thermostats in dark mode on a phone">
+
+In Apple Home, the thermostat, Adaptive Temperature and the humidity sensor. These three were taken with the [Tado V3 plugin](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature), which adds the same kind of thermostat:
+
+<p>
+  <img src="docs/home-thermostat.png" width="32%" alt="A Tado thermostat in Apple Home, set to 15 degrees until the next event">
+  <img src="docs/home-adaptive-temperature.png" width="32%" alt="Adaptive Temperature in Apple Home, with a temperature for At Home and Away">
+  <img src="docs/home-humidity.png" width="32%" alt="A Tado thermostat and its humidity sensor in Apple Home">
+</p>
 
 ## Installation
 
@@ -47,9 +74,11 @@ You need:
 - a Thread border router for your Tado X devices, such as the Tado Bridge X
 
 1. Back up Homebridge.
-2. Copy the `.tgz` file to the computer that runs Homebridge and install it there: `sudo npm install -g ./homebridge-tado-x-adaptive-temperature-1.0.0-beta.2.tgz`
+2. In the Homebridge UI, open **Plugins**, search for `homebridge-tado-x-adaptive-temperature` and install it.
 3. Add the [configuration](#configuration) below.
 4. Restart Homebridge itself, not just the child bridge. Do this after every update too.
+
+Without the Homebridge UI, install it with `sudo npm install -g homebridge-tado-x-adaptive-temperature`.
 
 ## Setup
 

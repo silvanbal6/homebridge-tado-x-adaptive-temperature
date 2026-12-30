@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+First stable version, and the first one on npm.
+
+- The plugin works the same as in 1.0.0-beta.2.
+- The README has screenshots and explains how to install the plugin from the Homebridge UI.
+
 ## 1.0.0-beta.2
 
 - The settings page is more compact: all thermostats are in one table, and pairing fits on one screen.
