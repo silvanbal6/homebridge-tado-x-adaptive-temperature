@@ -46,8 +46,11 @@ test('link several, read, control, reconnect and unlink',{timeout:170000},async 
   let gone=assert.rejects(ui.ask('/link',{code:none,name:'Hall'}),/cancelled/);await sleep(500);await ui.ask('/cancel');await gone;
   // Also while the thermostat checks the code: it must be ready for the next try right away, not after a minute.
   for(const wait of [0,60,120,180,300]){
-    ui.steps.length=0;gone=assert.rejects(ui.ask('/link',{code:hall.code,name:'Hall'}),/cancelled/);
-    await until(()=>ui.steps.length,45000);await sleep(wait);await ui.ask('/cancel');await gone;
+    let made;
+    ui.steps.length=0;const linking=ui.ask('/link',{code:hall.code,name:'Hall'}).then(id=>{made=id});gone=assert.rejects(linking,/cancelled/);gone.catch(()=>{});
+    await until(()=>ui.steps.length,45000);await sleep(wait);await ui.ask('/cancel');
+    // A fast computer can be done linking before the longer waits are over. The page answers in order, so then the link is already known here.
+    if(wait&&made)await ui.ask('/unlink',{id:made});else await gone;
   }
   await until(async()=>(await hall.ask()).fabrics===0);assert.deepEqual(thermostats(root),[]);
   ui.steps.length=0;
