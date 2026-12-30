@@ -56,7 +56,7 @@ In dark mode on a phone:
 
 <img src="docs/phone-dark.png" width="32%" alt="The linked thermostats in dark mode on a phone">
 
-In Apple Home, the thermostat, Adaptive Temperature and the humidity sensor. These three were taken with the [Tado V3 plugin](https://github.com/silvanbal6/homebridge-tado-v3-adaptive-temperature), which adds the same kind of thermostat:
+In Apple Home, the thermostat, Adaptive Temperature and the humidity sensor:
 
 <p>
   <img src="docs/home-thermostat.png" width="32%" alt="A Tado thermostat in Apple Home, set to 15 degrees until the next event">
